@@ -1,0 +1,272 @@
+{% extends "base.html" %}
+
+{% block title %}Create Complaint{% endblock %}
+
+{% block head %}
+<style>
+    .form-section {
+        background: #f8f9fa;
+        border-radius: 8px;
+        padding: 20px;
+        margin-bottom: 25px;
+        border-left: 4px solid var(--bs-primary);
+    }
+
+    .priority-option {
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .priority-option:hover {
+        transform: scale(1.02);
+    }
+
+    .priority-option.selected {
+        border-color: var(--bs-primary) !important;
+        background-color: rgba(13, 110, 253, 0.1) !important;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-lg-10">
+        <div class="card shadow border-0">
+            <div class="card-header bg-primary text-white py-3">
+                <h4 class="mb-0">
+                    <i class="fas fa-plus-circle me-2"></i>Create New Complaint
+                </h4>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" action="{{ url_for('create_complaint') }}">
+                    <!-- Basic Information Section -->
+                    <div class="form-section">
+                        <h5 class="mb-3 text-primary">
+                            <i class="fas fa-info-circle me-2"></i>Basic Information
+                        </h5>
+
+                        <div class="mb-3">
+                            <label for="title" class="form-label">
+                                <strong>Complaint Title *</strong>
+                            </label>
+                            <input type="text" class="form-control form-control-lg" id="title" name="title"
+                                placeholder="Enter a clear and concise title for your complaint" required
+                                maxlength="200">
+                            <div class="form-text">
+                                Be specific about the issue (e.g., "WiFi not working in Hostel Block A")
+                            </div>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="description" class="form-label">
+                                <strong>Detailed Description *</strong>
+                            </label>
+                            <textarea class="form-control" id="description" name="description" rows="5"
+                                placeholder="Describe your complaint in detail..." required></textarea>
+                            <div class="form-text">
+                                Include relevant details: location, time, people involved, etc.
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Category & Priority Section -->
+                    <div class="form-section">
+                        <h5 class="mb-3 text-primary">
+                            <i class="fas fa-tags me-2"></i>Category & Priority
+                        </h5>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label for="category" class="form-label">
+                                    <strong>Category *</strong>
+                                </label>
+                                <select class="form-select" id="category" name="category" required>
+                                    <option value="" disabled selected>Select a category</option>
+                                    <option value="academic">Academic Issues</option>
+                                    <option value="hostel">Hostel & Accommodation</option>
+                                    <option value="library">Library Services</option>
+                                    <option value="facility">Campus Facilities</option>
+                                    <option value="technical">Technical Issues</option>
+                                    <option value="other">Other Issues</option>
+                                </select>
+                                <div class="form-text">
+                                    Choose the category that best fits your complaint
+                                </div>
+                            </div>
+
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label d-block">
+                                    <strong>Priority Level *</strong>
+                                </label>
+                                <div class="row g-2" id="priorityOptions">
+                                    <div class="col-4">
+                                        <div class="card priority-option text-center p-3 border-success"
+                                            data-priority="low">
+                                            <i class="fas fa-walking fa-2x text-success mb-2"></i>
+                                            <h6 class="mb-1">Low</h6>
+                                            <small class="text-muted">Minor issue</small>
+                                            <input type="radio" name="priority" value="low" hidden>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="card priority-option text-center p-3 border-warning"
+                                            data-priority="medium">
+                                            <i class="fas fa-exclamation-triangle fa-2x text-warning mb-2"></i>
+                                            <h6 class="mb-1">Medium</h6>
+                                            <small class="text-muted">Moderate issue</small>
+                                            <input type="radio" name="priority" value="medium" hidden checked>
+                                        </div>
+                                    </div>
+                                    <div class="col-4">
+                                        <div class="card priority-option text-center p-3 border-danger"
+                                            data-priority="high">
+                                            <i class="fas fa-exclamation-circle fa-2x text-danger mb-2"></i>
+                                            <h6 class="mb-1">High</h6>
+                                            <small class="text-muted">Urgent issue</small>
+                                            <input type="radio" name="priority" value="high" hidden>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-text mt-2">
+                                    Select the urgency level of your complaint
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Additional Information (Admin/Teacher Only) -->
+                    {% if session.user_role in ['admin', 'teacher'] %}
+                    <div class="form-section">
+                        <h5 class="mb-3 text-primary">
+                            <i class="fas fa-cogs me-2"></i>Additional Settings
+                        </h5>
+
+                        {% if session.user_role == 'admin' %}
+                        <div class="mb-3">
+                            <label for="assigned_to" class="form-label">
+                                <strong>Assign To Teacher (Optional)</strong>
+                            </label>
+                            <select class="form-select" id="assigned_to" name="assigned_to">
+                                <option value="" selected>Not Assigned</option>
+                                <!-- Teachers would be populated dynamically -->
+                                <option value="2">Teacher 1</option>
+                                <option value="5">Teacher 2</option>
+                            </select>
+                            <div class="form-text">
+                                Assign this complaint to a specific teacher for resolution
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    <!-- Form Actions -->
+                    <div class="row mt-4">
+                        <div class="col-md-6 mb-2">
+                            <a href="{{ url_for('view_complaints') }}" class="btn btn-outline-secondary w-100 py-2">
+                                <i class="fas fa-arrow-left me-2"></i>Cancel & Return
+                            </a>
+                        </div>
+                        <div class="col-md-6 mb-2">
+                            <button type="submit" class="btn btn-primary w-100 py-2">
+                                <i class="fas fa-paper-plane me-2"></i>Submit Complaint
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 p-3 bg-light rounded">
+                        <h6 class="mb-2">
+                            <i class="fas fa-lightbulb me-2"></i>Tips for Effective Complaints:
+                        </h6>
+                        <ul class="mb-0 text-muted small">
+                            <li>Be specific and provide exact details</li>
+                            <li>Include location, time, and date if applicable</li>
+                            <li>Attach supporting documents if available</li>
+                            <li>Choose appropriate priority level</li>
+                            <li>Check for existing similar complaints before submitting</li>
+                        </ul>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block scripts %}
+<script>
+    // Priority selection
+    document.querySelectorAll('.priority-option').forEach(option => {
+        option.addEventListener('click', function () {
+            // Remove selected class from all options
+            document.querySelectorAll('.priority-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+
+            // Add selected class to clicked option
+            this.classList.add('selected');
+
+            // Update radio button
+            const priority = this.getAttribute('data-priority');
+            document.querySelector(`input[name="priority"][value="${priority}"]`).checked = true;
+        });
+    });
+
+    // Set default selection (Medium)
+    document.querySelector('.priority-option[data-priority="medium"]').classList.add('selected');
+
+    // Form validation
+    document.querySelector('form').addEventListener('submit', function (e) {
+        const title = document.getElementById('title').value.trim();
+        const description = document.getElementById('description').value.trim();
+        const category = document.getElementById('category').value;
+
+        if (!title || title.length < 10) {
+            e.preventDefault();
+            alert('Please enter a meaningful title (at least 10 characters)');
+            document.getElementById('title').focus();
+            return;
+        }
+
+        if (!description || description.length < 20) {
+            e.preventDefault();
+            alert('Please provide a detailed description (at least 20 characters)');
+            document.getElementById('description').focus();
+            return;
+        }
+
+        if (!category) {
+            e.preventDefault();
+            alert('Please select a category');
+            document.getElementById('category').focus();
+            return;
+        }
+
+        // Show loading state
+        const submitBtn = this.querySelector('button[type="submit"]');
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Submitting...';
+        submitBtn.disabled = true;
+    });
+
+    // Character counters
+    document.getElementById('title').addEventListener('input', function () {
+        const count = this.value.length;
+        const counter = document.getElementById('titleCounter') || createCounter('title');
+        counter.textContent = `${count}/200 characters`;
+    });
+
+    document.getElementById('description').addEventListener('input', function () {
+        const count = this.value.length;
+        const counter = document.getElementById('descCounter') || createCounter('description');
+        counter.textContent = `${count} characters`;
+    });
+
+    function createCounter(fieldId) {
+        const counter = document.createElement('div');
+        counter.id = fieldId + 'Counter';
+        counter.className = 'form-text text-end';
+        document.getElementById(fieldId).parentNode.appendChild(counter);
+        return counter;
+    }
+</script>
+{% endblock %}
+{% endblock %}

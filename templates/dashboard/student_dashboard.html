@@ -1,0 +1,210 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col">
+        <h2 class="mb-0">
+            <i class="fas fa-graduation-cap text-primary me-2"></i>Student Dashboard
+        </h2>
+        <p class="text-muted">Welcome back, {{ session.username }}!</p>
+    </div>
+    <div class="col-auto">
+        <a href="{{ url_for('create_complaint') }}" class="btn btn-primary">
+            <i class="fas fa-plus me-2"></i>New Complaint
+        </a>
+    </div>
+</div>
+
+<!-- Stats Cards -->
+<div class="row mb-4">
+    <div class="col-md-4 mb-3">
+        <div class="card border-primary shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2 text-muted">My Complaints</h6>
+                        <h2 class="card-title text-primary">{{ stats.my_complaints }}</h2>
+                    </div>
+                    <div class="display-4 text-primary">
+                        <i class="fas fa-list"></i>
+                    </div>
+                </div>
+                <p class="card-text">
+                    <small class="text-muted">Total complaints submitted by you</small>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <div class="card border-warning shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2 text-muted">Pending</h6>
+                        <h2 class="card-title text-warning">{{ stats.pending_complaints }}</h2>
+                    </div>
+                    <div class="display-4 text-warning">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                </div>
+                <p class="card-text">
+                    <small class="text-muted">Complaints awaiting resolution</small>
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <div class="card border-success shadow-sm h-100">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h6 class="card-subtitle mb-2 text-muted">Resolved</h6>
+                        <h2 class="card-title text-success">{{ stats.my_complaints - stats.pending_complaints }}</h2>
+                    </div>
+                    <div class="display-4 text-success">
+                        <i class="fas fa-check-circle"></i>
+                    </div>
+                </div>
+                <p class="card-text">
+                    <small class="text-muted">Complaints successfully resolved</small>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="row mb-4">
+    <div class="col">
+        <div class="card shadow-sm">
+            <div class="card-header bg-light">
+                <h5 class="mb-0">
+                    <i class="fas fa-bolt me-2"></i>Quick Actions
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row g-3">
+                    <div class="col-md-3">
+                        <a href="{{ url_for('create_complaint') }}" class="btn btn-outline-primary w-100 h-100 py-3">
+                            <div class="d-flex flex-column align-items-center">
+                                <i class="fas fa-plus-circle fa-2x mb-2"></i>
+                                <span>New Complaint</span>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="{{ url_for('view_complaints') }}" class="btn btn-outline-info w-100 h-100 py-3">
+                            <div class="d-flex flex-column align-items-center">
+                                <i class="fas fa-eye fa-2x mb-2"></i>
+                                <span>View All</span>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="#" class="btn btn-outline-success w-100 h-100 py-3">
+                            <div class="d-flex flex-column align-items-center">
+                                <i class="fas fa-file-alt fa-2x mb-2"></i>
+                                <span>My Profile</span>
+                            </div>
+                        </a>
+                    </div>
+                    <div class="col-md-3">
+                        <a href="#" class="btn btn-outline-warning w-100 h-100 py-3">
+                            <div class="d-flex flex-column align-items-center">
+                                <i class="fas fa-bell fa-2x mb-2"></i>
+                                <span>Notifications</span>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Complaints -->
+<div class="row">
+    <div class="col">
+        <div class="card shadow-sm">
+            <div class="card-header bg-light d-flex justify-content-between align-items-center">
+                <h5 class="mb-0">
+                    <i class="fas fa-history me-2"></i>Recent Complaints
+                </h5>
+                <a href="{{ url_for('view_complaints') }}" class="btn btn-sm btn-outline-primary">
+                    View All <i class="fas fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>ID</th>
+                                <th>Title</th>
+                                <th>Category</th>
+                                <th>Status</th>
+                                <th>Priority</th>
+                                <th>Date</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for complaint in complaints[:5] %}
+                            <tr>
+                                <td>{{ complaint.id }}</td>
+                                <td>{{ complaint.title[:30] }}{% if complaint.title|length > 30 %}...{% endif %}</td>
+                                <td>
+                                    <span class="badge bg-info">{{ complaint.category|title }}</span>
+                                </td>
+                                <td>
+                                    {% if complaint.status == 'pending' %}
+                                    <span class="badge bg-warning">Pending</span>
+                                    {% elif complaint.status == 'in_progress' %}
+                                    <span class="badge bg-info">In Progress</span>
+                                    {% elif complaint.status == 'resolved' %}
+                                    <span class="badge bg-success">Resolved</span>
+                                    {% else %}
+                                    <span class="badge bg-danger">Rejected</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if complaint.priority == 'high' %}
+                                    <span class="badge bg-danger">High</span>
+                                    {% elif complaint.priority == 'medium' %}
+                                    <span class="badge bg-warning">Medium</span>
+                                    {% else %}
+                                    <span class="badge bg-success">Low</span>
+                                    {% endif %}
+                                </td>
+                                <td>{{ complaint.created_at|format_datetime('%d/%m/%Y') }}</td>
+                                <a href="{{ url_for('edit_complaint', complaint_id=complaint.id) }}"
+                                    class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="7" class="text-center py-4">
+                                    <div class="text-muted">
+                                        <i class="fas fa-inbox fa-2x mb-3"></i>
+                                        <p>No complaints yet</p>
+                                        <a href="{{ url_for('create_complaint') }}" class="btn btn-primary">
+                                            Create Your First Complaint
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

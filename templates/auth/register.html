@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}Register{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-8 col-lg-7">
+        <div class="card shadow border-0">
+            <div class="card-header bg-success text-white text-center py-3">
+                <h4 class="mb-0">
+                    <i class="fas fa-user-plus me-2"></i>Create New Account
+                </h4>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST" action="{{ url_for('register') }}">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="username" class="form-label">
+                                <i class="fas fa-user me-1"></i>Username *
+                            </label>
+                            <input type="text" class="form-control" id="username" name="username"
+                                placeholder="Choose a username" required minlength="3" maxlength="50">
+                            <div class="form-text">3-50 characters, letters and numbers only</div>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="email" class="form-label">
+                                <i class="fas fa-envelope me-1"></i>Email Address *
+                            </label>
+                            <input type="email" class="form-control" id="email" name="email"
+                                placeholder="your.email@example.com" required>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="password" class="form-label">
+                                <i class="fas fa-lock me-1"></i>Password *
+                            </label>
+                            <input type="password" class="form-control" id="password" name="password"
+                                placeholder="Minimum 6 characters" required minlength="6">
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="confirm_password" class="form-label">
+                                <i class="fas fa-lock me-1"></i>Confirm Password *
+                            </label>
+                            <input type="password" class="form-control" id="confirm_password" name="confirm_password"
+                                placeholder="Re-enter your password" required minlength="6">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="role" class="form-label">
+                                <i class="fas fa-user-tag me-1"></i>Account Type *
+                            </label>
+                            <select class="form-select" id="role" name="role" required>
+                                <option value="" selected disabled>Select your role</option>
+                                <option value="student">Student</option>
+                                <option value="teacher">Teacher</option>
+                                <option value="admin">Administrator</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label for="security_question" class="form-label">
+                                <i class="fas fa-shield-alt me-1"></i>Security Question *
+                            </label>
+                            <input type="text" class="form-control" id="security_question" name="security_question"
+                                placeholder="e.g., What is your pet's name?" required>
+                        </div>
+                    </div>
+
+                    <div class="mb-4">
+                        <label for="security_answer" class="form-label">
+                            <i class="fas fa-key me-1"></i>Security Answer *
+                        </label>
+                        <input type="text" class="form-control" id="security_answer" name="security_answer"
+                            placeholder="Answer to your security question" required>
+                        <div class="form-text">This will be used for password recovery</div>
+                    </div>
+
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-success btn-lg">
+                            <i class="fas fa-user-check me-2"></i>Create Account
+                        </button>
+                        <a href="{{ url_for('login') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-arrow-left me-2"></i>Back to Login
+                        </a>
+                    </div>
+                </form>
+
+                <hr class="my-4">
+
+                <div class="text-center">
+                    <p class="mb-0 text-muted">
+                        By registering, you agree to our
+                        <a href="#" class="text-decoration-none">Terms of Service</a>
+                        and <a href="#" class="text-decoration-none">Privacy Policy</a>
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% block scripts %}
+<script>
+    document.getElementById('password').addEventListener('input', function () {
+        const password = this.value;
+        const strength = document.getElementById('password-strength');
+
+        if (!strength) {
+            const div = document.createElement('div');
+            div.id = 'password-strength';
+            div.className = 'form-text';
+            this.parentNode.appendChild(div);
+        }
+
+        let strengthText = '';
+        let strengthClass = '';
+
+        if (password.length === 0) {
+            strengthText = '';
+        } else if (password.length < 6) {
+            strengthText = '❌ Too short (min 6 characters)';
+            strengthClass = 'text-danger';
+        } else if (password.length < 8) {
+            strengthText = '⚠️ Fair';
+            strengthClass = 'text-warning';
+        } else if (/[A-Z]/.test(password) && /[0-9]/.test(password) && /[^A-Za-z0-9]/.test(password)) {
+            strengthText = '✅ Strong';
+            strengthClass = 'text-success';
+        } else if (password.length >= 8) {
+            strengthText = '⚠️ Good';
+            strengthClass = 'text-info';
+        } else {
+            strengthText = '❌ Weak';
+            strengthClass = 'text-danger';
+        }
+
+        document.getElementById('password-strength').innerHTML = strengthText;
+        document.getElementById('password-strength').className = `form-text ${strengthClass}`;
+    });
+
+    // Password confirmation check
+    document.getElementById('confirm_password').addEventListener('input', function () {
+        const password = document.getElementById('password').value;
+        const confirmPassword = this.value;
+        const feedback = document.getElementById('password-match');
+
+        if (!feedback) {
+            const div = document.createElement('div');
+            div.id = 'password-match';
+            div.className = 'form-text';
+            this.parentNode.appendChild(div);
+        }
+
+        if (confirmPassword.length === 0) {
+            document.getElementById('password-match').innerHTML = '';
+        } else if (password === confirmPassword) {
+            document.getElementById('password-match').innerHTML = '✅ Passwords match';
+            document.getElementById('password-match').className = 'form-text text-success';
+        } else {
+            document.getElementById('password-match').innerHTML = '❌ Passwords do not match';
+            document.getElementById('password-match').className = 'form-text text-danger';
+        }
+    });
+</script>
+{% endblock %}
+{% endblock %}
